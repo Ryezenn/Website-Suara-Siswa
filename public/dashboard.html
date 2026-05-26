@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dashboard Monitoring Real-Time Buka Suara Siswa OSIS. Connected to MongoDB.">
+    <title>Monitoring Dashboard - Buka Suara Siswa</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Ambient Background Blobs -->
+    <div class="blob-container">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+        <div class="blob blob-4"></div>
+    </div>
+
+    <!-- Administrative Passcode Gate (Modal Overlay) -->
+    <div id="auth-overlay" class="modal-overlay">
+        <div class="glass-card modal-card" style="text-align: center; padding: 3rem 2.5rem; border-radius: 28px; box-shadow: 0 30px 60px rgba(0,0,0,0.8), 0 0 40px rgba(99, 102, 241, 0.15);">
+            <div style="font-size: 3.5rem; margin-bottom: 1rem; filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.45));">🔐</div>
+            <h2 style="font-size: 1.6rem; margin-bottom: 0.5rem; letter-spacing: -0.02em;">Akses Khusus OSIS</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 2rem; line-height: 1.5;">Masukkan kode akses administrator untuk masuk ke panel monitoring Buka Suara.</p>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <input type="password" id="passcode-input" class="form-input" placeholder="••••••••" required style="text-align: center; letter-spacing: 0.3em; font-size: 1.25rem; font-weight: 700; border-radius: 14px;">
+                    <p id="auth-error" style="color: var(--color-fasilitas); font-size: 0.8rem; margin-top: 0.6rem; display: none; font-weight: 600;">⚠️ Passcode salah. Silakan coba lagi.</p>
+                </div>
+                <div style="display: flex; gap: 0.75rem; justify-content: center; margin-top: 1.75rem;">
+                    <a href="index.html" class="btn btn-secondary" style="width: 50%; border-radius: 12px;">Kembali</a>
+                    <button type="submit" class="btn btn-primary" style="width: 50%; border-radius: 12px;">Masuk</button>
+                </div>
+            </form>
+            
+            <div style="margin-top: 1.75rem; padding-top: 1rem; border-top: 1px dashed var(--border-color); font-size: 0.75rem; color: var(--text-muted);">
+                Petunjuk: Masukkan passcode default <code>osis2026</code>
+            </div>
+        </div>
+    </div>
+
+    <!-- Response Modal (Overlay) -->
+    <div id="notes-modal-overlay" class="modal-overlay">
+        <div class="glass-card modal-card" style="border-radius: 24px;">
+            <div class="modal-header">
+                <h3 class="modal-title">💬 Tulis Respon OSIS</h3>
+                <button class="modal-close" onclick="closeNotesModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.5;">
+                    Respon ini akan langsung disimpan di database MongoDB dan dapat diakses oleh seluruh siswa secara real-time.
+                </p>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="note-textarea" class="form-label">Isi Tanggapan/Catatan</label>
+                    <textarea id="note-textarea" class="form-textarea" placeholder="Tuliskan respon resmi OSIS di sini, misal: 'Sudah dikoordinasikan dengan sarpras...' atau 'Saran disetujui...'" style="min-height: 120px; border-radius: 14px;"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeNotesModal()" style="border-radius: 12px; padding: 0.6rem 1.25rem; font-size: 0.85rem;">Batal</button>
+                <button class="btn btn-primary" onclick="saveNotes()" style="border-radius: 12px; padding: 0.6rem 1.25rem; font-size: 0.85rem;">Simpan Respon</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content (Authenticated) -->
+    <div class="container">
+        
+        <!-- Floating Navigation Dock -->
+        <header class="navbar">
+            <a href="dashboard.html" class="brand">
+                <div class="brand-logo">📊</div>
+                <div class="brand-text">
+                    <span class="brand-title">Dashboard OSIS</span>
+                    <span class="brand-subtitle">Real-Time Monitor</span>
+                </div>
+            </a>
+            
+            <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                <!-- Online Pulse Counter -->
+                <div class="online-counter" style="background: rgba(99, 102, 241, 0.08); border-color: rgba(99, 102, 241, 0.15); color: #a5b4fc;">
+                    <div class="online-pulse-dot" style="background-color: var(--accent-primary); box-shadow: 0 0 10px var(--accent-primary);"></div>
+                    <span id="online-count">1</span> Online
+                </div>
+                
+                <label class="audio-toggle-wrapper" title="Bunyi bel ketika ada pesan masuk">
+                    <input type="checkbox" id="audio-notify" checked style="cursor: pointer;">
+                    <span style="font-size: 0.8rem; color: var(--text-muted); user-select: none; font-weight: 700;">🔔 Bel Suara</span>
+                </label>
+                
+                <a href="index.html" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 10px;">
+                    📝 Form Siswa
+                </a>
+                
+                <button id="logout-btn" class="btn btn-danger" style="padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 10px;">
+                    🔒 Keluar
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Layout Grid -->
+        <div class="dashboard-grid">
+            
+            <!-- Sidebar (Analytics and System Info) -->
+            <aside class="sidebar-panel">
+                
+                <!-- Stat Overview Cards -->
+                <div class="glass-card" style="padding: 1.75rem 1.5rem 1.5rem 1.5rem; border-radius: 20px;">
+                    <h3 style="font-size: 1rem; margin-bottom: 1.15rem; display: flex; align-items: center; gap: 0.5rem; letter-spacing: -0.01em;">
+                        <span>📈</span> Ringkasan Status
+                    </h3>
+                    <div class="stats-container">
+                        <div class="stat-box total-box">
+                            <div class="stat-num total" id="stat-total">0</div>
+                            <div class="stat-label">Total</div>
+                        </div>
+                        <div class="stat-box pending-box">
+                            <div class="stat-num unread" id="stat-pending">0</div>
+                            <div class="stat-label">Baru</div>
+                        </div>
+                        <div class="stat-box active-box">
+                            <div class="stat-num active" id="stat-active">0</div>
+                            <div class="stat-label">Proses</div>
+                        </div>
+                        <div class="stat-box resolved-box">
+                            <div class="stat-num resolved" id="stat-resolved">0</div>
+                            <div class="stat-label">Selesai</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Writing Tracker -->
+                <div class="glass-card" style="padding: 1.5rem; border-radius: 20px;">
+                    <h3 style="font-size: 1rem; margin-bottom: 0.875rem; display: flex; align-items: center; gap: 0.5rem; letter-spacing: -0.01em;">
+                        <span>✍️</span> Mengetik Live
+                    </h3>
+                    <div id="active-typers" style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
+                        <span style="font-style: italic; opacity: 0.65;">Tidak ada siswa mengetik...</span>
+                    </div>
+                </div>
+
+                <!-- Graphical Category Analysis (ChartJS) -->
+                <div class="glass-card" style="padding: 1.5rem; border-radius: 20px;">
+                    <h3 style="font-size: 1rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; letter-spacing: -0.01em;">
+                        <span>📊</span> Analisis Kategori
+                    </h3>
+                    <div class="chart-wrap">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Announcement Editor Widget -->
+                <div class="glass-card" style="padding: 1.5rem; border-radius: 20px;">
+                    <h3 style="font-size: 1rem; margin-bottom: 1.15rem; display: flex; align-items: center; gap: 0.5rem; letter-spacing: -0.01em;">
+                        <span>📢</span> Buat Pengumuman OSIS
+                    </h3>
+                    <form id="announcement-form">
+                        <div class="form-group" style="margin-bottom: 0.75rem;">
+                            <input type="text" id="ann-title" class="form-input" placeholder="Judul Pengumuman..." required style="padding: 0.65rem 1rem; font-size: 0.85rem; border-radius: 10px;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 1.25rem;">
+                            <textarea id="ann-content" class="form-textarea" placeholder="Tuliskan respon resmi atau info tindak lanjut OSIS..." required style="min-height: 80px; padding: 0.65rem 1rem; font-size: 0.85rem; border-radius: 10px;"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.65rem; font-size: 0.85rem; border-radius: 10px;">
+                            📢 Kirim Informasi
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Poll Creator Widget -->
+                <div class="glass-card" style="padding: 1.5rem; border-radius: 20px;">
+                    <h3 style="font-size: 1rem; margin-bottom: 1.15rem; display: flex; align-items: center; gap: 0.5rem; letter-spacing: -0.01em;">
+                        <span>🗳️</span> Terbitkan Polling Baru
+                    </h3>
+                    <form id="poll-form">
+                        <div class="form-group" style="margin-bottom: 0.75rem;">
+                            <input type="text" id="poll-question" class="form-input" placeholder="Pertanyaan Polling..." required style="padding: 0.65rem 1rem; font-size: 0.85rem; border-radius: 10px;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0.5rem;">
+                            <input type="text" class="form-input poll-opt-input" placeholder="Pilihan 1..." required style="padding: 0.55rem 1rem; font-size: 0.8rem; border-radius: 8px;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0.5rem;">
+                            <input type="text" class="form-input poll-opt-input" placeholder="Pilihan 2..." required style="padding: 0.55rem 1rem; font-size: 0.8rem; border-radius: 8px;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0.5rem;">
+                            <input type="text" class="form-input poll-opt-input" placeholder="Pilihan 3 (Opsional)..." style="padding: 0.55rem 1rem; font-size: 0.8rem; border-radius: 8px;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 1.25rem;">
+                            <input type="text" class="form-input poll-opt-input" placeholder="Pilihan 4 (Opsional)..." style="padding: 0.55rem 1rem; font-size: 0.8rem; border-radius: 8px;">
+                        </div>
+                        <button type="submit" class="btn btn-secondary" style="width: 100%; padding: 0.65rem; font-size: 0.85rem; border-color: var(--accent-secondary); color: #f5d0fe; border-radius: 10px;">
+                            🗳️ Buat Polling
+                        </button>
+                    </form>
+                </div>
+
+            </aside>
+
+            <!-- Main Panel (Feedback Stream and Controls) -->
+            <main class="main-panel">
+                
+                <!-- Filter and Search controls -->
+                <div class="filter-bar">
+                    
+                    <!-- Search Input -->
+                    <div class="search-wrapper">
+                        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <input type="text" id="search-bar" class="search-input" placeholder="Cari nama, isi saran, catatan respon...">
+                    </div>
+
+                    <!-- Filter Options -->
+                    <div class="filter-selects">
+                        <!-- Sort by Date/Votes -->
+                        <select id="filter-sort" class="filter-select">
+                            <option value="date-desc">🕒 Terbaru</option>
+                            <option value="votes-desc">🔥 Dukungan Terbanyak</option>
+                        </select>
+
+                        <!-- Category filter -->
+                        <select id="filter-category" class="filter-select">
+                            <option value="all">Semua Kategori</option>
+                            <option value="fasilitas">🏫 Fasilitas</option>
+                            <option value="kegiatan">🎉 Kegiatan</option>
+                            <option value="kurikulum">📚 Kurikulum</option>
+                            <option value="pelayanan">🤝 Pelayanan</option>
+                            <option value="lainnya">🔮 Lainnya</option>
+                        </select>
+
+                        <!-- Status filter -->
+                        <select id="filter-status" class="filter-select">
+                            <option value="all">Semua Status</option>
+                            <option value="pending">🟡 Belum Dibaca</option>
+                            <option value="active">🔵 Diproses</option>
+                            <option value="resolved">🟢 Selesai</option>
+                        </select>
+                    </div>
+
+                    <!-- Export Report -->
+                    <button id="export-btn" class="btn btn-secondary" style="height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 12px; font-size: 0.85rem;">
+                        📥 Ekspor CSV
+                    </button>
+
+                </div>
+
+                <!-- Feed Title with Live Indicator -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem; margin-bottom: 0.25rem;">
+                    <h2 style="font-size: 1.25rem; display: flex; align-items: center; gap: 0.75rem; letter-spacing: -0.01em;">
+                        <span>📋</span> Aliran Laporan (Live MongoDB)
+                    </h2>
+                    <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--status-resolved); font-weight: 700;">
+                        <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: var(--status-resolved); box-shadow: 0 0 10px var(--status-resolved); animation: blink 1.5s infinite;"></span>
+                        MONITORING AKTIF
+                    </div>
+                </div>
+
+                <!-- Real-time Feedback Stream -->
+                <section class="feedback-stream" id="feedback-stream">
+                    <!-- Cards will be dynamically injected here -->
+                </section>
+
+            </main>
+
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2026 OSIS Divisi Kehumasan & IT. Dikembangkan dengan ❤️ untuk kemajuan sekolah.</p>
+        </footer>
+
+    </div>
+
+    <!-- Blinking animation for monitoring indicator -->
+    <style>
+        @keyframes blink {
+            0% { opacity: 0.3; }
+            50% { opacity: 1; }
+            100% { opacity: 0.3; }
+        }
+    </style>
+
+    <!-- Scripts -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Platform Buka Suara Siswa - Suarakan kritik, saran, dan ide kreatifmu secara aman dan transparan kepada pengurus OSIS. Connected to MongoDB.">
+    <title>Buka Suara Siswa - Website Kritik & Saran OSIS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Ambient Background Blobs -->
+    <div class="blob-container">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+        <div class="blob blob-4"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        
+        <!-- Floating Navigation Dock -->
+        <header class="navbar">
+            <a href="index.html" class="brand">
+                <div class="brand-logo">📣</div>
+                <div class="brand-text">
+                    <span class="brand-title">Buka Suara</span>
+                    <span class="brand-subtitle">Aspirasi Siswa OSIS</span>
+                </div>
+            </a>
+            
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <!-- Online Pulse Counter -->
+                <div class="online-counter">
+                    <div class="online-pulse-dot"></div>
+                    <span id="online-count">1</span> Online
+                </div>
+                <a href="dashboard.html" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 10px;">
+                    🗝️ Panel OSIS
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Layout Section -->
+        <main style="display: grid; grid-template-columns: 1fr; gap: 3.5rem; align-items: flex-start; margin-top: 1rem;" class="main-layout-grid">
+            
+            <!-- Left Info Panel & Announcements & Charts -->
+            <section class="info-section">
+                <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 999px; padding: 0.4rem 0.9rem; margin-bottom: 1.25rem; font-size: 0.8rem; font-weight: 700; color: #a5b4fc; text-transform: uppercase; letter-spacing: 0.05em;">
+                    ⚡ Platform Aspirasi Siswa (Live MongoDB)
+                </div>
+                
+                <h1 style="font-size: clamp(2.25rem, 5vw, 3.5rem); line-height: 1.1; margin-bottom: 1.25rem; background: linear-gradient(135deg, #ffffff 40%, var(--text-muted) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                    Suaramu Adalah <br><span style="background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Kekuatan OSIS</span> Kita.
+                </h1>
+                
+                <p style="color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; margin-bottom: 2rem; max-width: 520px;">
+                    Buka Suara Siswa adalah wadah resmi bagi seluruh siswa untuk menyampaikan kritik konstruktif, saran solutif, maupun ide kreatif secara langsung, aman, dan dapat dimonitor secara real-time oleh OSIS.
+                </p>
+
+                <!-- Hero Public Statistics Panel -->
+                <div class="hero-stats-panel" id="public-stats">
+                    <div class="hero-stat-card">
+                        <div class="hero-stat-val" id="pub-stat-total">-</div>
+                        <div class="hero-stat-lbl">Aspirasi Masuk</div>
+                    </div>
+                    <div class="hero-stat-card">
+                        <div class="hero-stat-val active" id="pub-stat-active">-</div>
+                        <div class="hero-stat-lbl">Siswa Online</div>
+                    </div>
+                    <div class="hero-stat-card">
+                        <div class="hero-stat-val solved" id="pub-stat-resolved">-</div>
+                        <div class="hero-stat-lbl">Terselesaikan</div>
+                    </div>
+                </div>
+
+                <!-- Papan Pengumuman OSIS (Official Updates) -->
+                <div class="glass-card" style="padding: 2rem; margin-top: 1rem; max-width: 520px;">
+                    <h2 style="font-size: 1.2rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem; letter-spacing: -0.01em;">
+                        <span>📢</span> Papan Informasi OSIS
+                    </h2>
+                    <div id="announcements-container" class="announcements-board">
+                        <div style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 1rem 0;">Memuat pengumuman...</div>
+                    </div>
+                </div>
+
+                <!-- Public Category Distribution Chart -->
+                <div class="glass-card" style="padding: 2rem; margin-top: 1.5rem; max-width: 520px; border-radius: 20px;">
+                    <h2 style="font-size: 1.2rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; letter-spacing: -0.01em;">
+                        <span>📊</span> Distribusi Masukan Siswa
+                    </h2>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1.25rem;">Persentase aspirasi yang masuk berdasarkan kategori.</p>
+                    <div class="chart-wrap" style="height: 180px;">
+                        <canvas id="publicCategoryChart"></canvas>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Right Form Section & Polling -->
+            <section class="form-section">
+                <!-- Form Card -->
+                <div class="glass-card" style="padding: 2.25rem;">
+                    <div style="margin-bottom: 1.75rem;">
+                        <h2 style="font-size: 1.35rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; letter-spacing: -0.01em;">
+                            <span>✍️</span> Kirim Aspirasimu
+                        </h2>
+                        <p style="font-size: 0.85rem; color: var(--text-muted);">Isi formulir di bawah ini dengan bijak dan sopan.</p>
+                    </div>
+
+                    <form id="feedback-form">
+                        
+                        <!-- Username input -->
+                        <div class="form-group" id="name-group">
+                            <label for="student-name" class="form-label">Nama Pengguna</label>
+                            <input type="text" id="student-name" class="form-input" placeholder="Ketik nama lengkap Anda..." required autocomplete="off">
+                        </div>
+
+                        <!-- Anonymous option switch -->
+                        <div class="switch-container">
+                            <div class="switch-label-desc">
+                                <span class="switch-label-title">Kirim Sebagai Anonim</span>
+                                <span class="switch-label-text">Identitas nama disembunyikan</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="is-anonymous">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Public visibility switch -->
+                        <div class="switch-container">
+                            <div class="switch-label-desc">
+                                <span class="switch-label-title">Tampilkan di Publik</span>
+                                <span class="switch-label-text">Dapat dilihat oleh siswa lain di feed</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="is-public" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Category options -->
+                        <div class="form-group">
+                            <label for="feedback-category" class="form-label">Kategori Laporan</label>
+                            <select id="feedback-category" class="form-select">
+                                <option value="fasilitas">🏫 Fasilitas Sekolah</option>
+                                <option value="kegiatan">🎉 Kegiatan Siswa / OSIS</option>
+                                <option value="kurikulum">📚 Kurikulum & KBM</option>
+                                <option value="pelayanan">🤝 Pelayanan & Sikap</option>
+                                <option value="lainnya">🔮 Aspirasi Lainnya</option>
+                            </select>
+                        </div>
+
+                        <!-- Message Input -->
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <label for="student-message" class="form-label">Pesan Kritik / Saran</label>
+                            <textarea id="student-message" class="form-textarea" placeholder="Tuliskan kritik konstruktif atau saran solutif Anda secara mendetail..." maxlength="500" required></textarea>
+                            <div class="char-counter"><span id="char-count">0</span> / 500</div>
+                        </div>
+
+                        <!-- Typing Indicator Box -->
+                        <div id="typing-indicator" class="typing-indicator-box">
+                            <div class="typing-dots">
+                                <span></span><span></span><span></span>
+                            </div>
+                            <span id="typing-text">Seseorang sedang mengetik masukan...</span>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            <span>🚀 Kirim Suara Siswa</span>
+                        </button>
+
+                    </form>
+                </div>
+
+                <!-- Polling OSIS Widget -->
+                <div class="poll-widget" style="margin-top: 2rem;">
+                    <h3 style="font-size: 1.1rem; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.5rem; color: #f5d0fe; letter-spacing: -0.01em;">
+                        <span>🗳️</span> Polling OSIS Minggu Ini
+                    </h3>
+                    <p style="font-size: 0.75rem; color: #d946ef; margin-bottom: 1.25rem; font-weight: 500;">
+                        Suaramu menentukan kebijakan OSIS selanjutnya.
+                    </p>
+                    <div id="poll-container">
+                        <div style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 1rem 0;">Memuat polling...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Full-Width Public Feed Section -->
+            <section class="glass-card public-feed-card" style="grid-column: 1 / -1; width: 100%; margin-top: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h2 style="font-size: 1.5rem; display: flex; align-items: center; gap: 0.5rem; letter-spacing: -0.01em;">
+                            <span>💬</span> Kotak Aspirasi & Tindak Lanjut
+                        </h2>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">Transparansi semua kritik dan saran siswa yang bersifat publik beserta respon resmi dari OSIS.</p>
+                    </div>
+                    
+                    <!-- Public Feed Filters -->
+                    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                        <input type="text" id="public-search" class="search-input" placeholder="Cari aspirasi..." style="width: 220px; padding: 0.65rem 1rem; border-radius: 10px; font-size: 0.85rem;">
+                        <select id="public-filter-category" class="filter-select" style="padding: 0.65rem 2.25rem 0.65rem 1rem; border-radius: 10px; font-size: 0.85rem;">
+                            <option value="all">Semua Kategori</option>
+                            <option value="fasilitas">🏫 Fasilitas</option>
+                            <option value="kegiatan">🎉 Kegiatan</option>
+                            <option value="kurikulum">📚 Kurikulum</option>
+                            <option value="pelayanan">🤝 Pelayanan</option>
+                            <option value="lainnya">🔮 Lainnya</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Stream feed -->
+                <div class="feedback-stream" id="public-feedback-stream">
+                    <div style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 2rem 0;">Memuat kotak aspirasi...</div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Media styling for layout grid (two columns on desktop) -->
+        <style>
+            @media(min-width: 992px) {
+                .main-layout-grid {
+                    grid-template-columns: 1.15fr 0.85fr !important;
+                }
+            }
+        </style>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2026 OSIS Divisi Kehumasan & IT. Dikembangkan dengan ❤️ untuk kemajuan sekolah.</p>
+            <p style="margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-dark);">
+                Akses panel pemantauan <a href="dashboard.html" class="footer-link">Monitoring Dashboard</a>.
+            </p>
+        </footer>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
